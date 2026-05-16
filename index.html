@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>iyan syore | Premium All-in-One Platform</title>
+    
+    <!-- Third-Party Assets Kelas Dunia: Tailwind, Fonts, FontAwesome, Chart.js, & Canvas-Confetti -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['"Plus Jakarta Sans"', 'sans-serif'] },
+                    colors: { brand: { 400: '#D4AF37', 500: '#C5A017' } }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        .glass { background: rgba(255, 255, 255, 0.05); backdrop-filter: blur(16px); border: 1px solid rgba(255, 255, 255, 0.1); }
+        .dark .glass-dark { background: rgba(15, 23, 42, 0.7); border: 1px solid rgba(255, 255, 255, 0.05); }
+        .micro-hover { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .micro-hover:hover { transform: translateY(-6px); box-shadow: 0 15px 35px rgba(212, 175, 55, 0.25); }
+        .page { display: none; }
+        .page.active { display: block; animation: fadeIn 0.4s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes pulse-bg { 0%, 100% { background-color: #222e45; } 50% { background-color: #1e293b; } }
+        .skeleton { animation: pulse-bg 1.5s infinite; }
+    </style>
+</head>
+<body class="bg-gray-50 dark:bg-gray-900 text-gray-800 dark:text-gray-100 transition-colors duration-300 min-h-screen relative pb-12">
+
+    <!-- Toast Notification Container (Premium Notification) -->
+    <div id="toast-container" class="fixed bottom-24 right-6 z-[99] flex flex-col gap-3"></div>
+
+    <!-- Background Glow Inteligen -->
+    <div class="fixed inset-0 z-[-1] pointer-events-none">
+        <div class="absolute top-[-10%] left-[-10%] w-96 h-96 bg-brand-500/10 rounded-full blur-[100px]"></div>
+        <div class="absolute bottom-[-10%] right-[-10%] w-[30rem] h-[30rem] bg-purple-600/10 rounded-full blur-[120px]"></div>
+    </div>
+
+    <!-- Navbar -->
+    <nav class="fixed w-full z-50 glass dark:glass-dark border-b border-gray-200 dark:border-gray-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex justify-between items-center h-20">
+            <div class="flex items-center gap-2 cursor-pointer" onclick="showPage('home')">
+                <i class="fa-solid fa-gem text-brand-400 text-2xl animate-pulse"></i>
+                <span class="font-extrabold text-2xl tracking-tight">iyan<span class="text-brand-400">syore</span></span>
+            </div>
+            
+            <div class="hidden lg:flex space-x-6 text-sm font-semibold">
+                <button onclick="showPage('home')" class="hover:text-brand-400 transition flex items-center gap-1"><i class="fa-solid fa-house text-xs"></i> Beranda</button>
+                <button onclick="showPage('checkout')" class="hover:text-brand-400 transition flex items-center gap-1"><i class="fa-solid fa-bag-shopping text-xs"></i> Kasir</button>
+                <button onclick="showPage('seller')" class="hover:text-brand-400 transition text-green-400 flex items-center gap-1"><i class="fa-solid fa-chart-line text-xs"></i> Seller Hub</button>
+                <button onclick="showPage('admin')" class="hover:text-brand-400 transition text-blue-400 flex items-center gap-1"><i class="fa-solid fa-shield text-xs"></i> Core Admin</button>
+            </div>
+
+            <div class="flex items-center space-x-4">
+                <button id="theme-toggle" class="hover:text-brand-400 transition"><i class="fa-solid fa-sun text-xl"></i></button>
+                <div class="relative cursor-pointer micro-hover bg-gray-800 p-2.5 rounded-full border border-gray-700" onclick="showPage('checkout')">
+                    <i class="fa-solid fa-cart-shopping text-md text-brand-400"></i>
+                    <span class="absolute -top-1 -right-1 bg-red-500 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full" id="cart-count">0</span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- CONTENT HALAMAN -->
+    <div class="pt-28 px-4 max-w-7xl mx-auto">
+
+        <!-- 1. HALAMAN BERANDA -->
+        <section id="home" class="page active space-y-12">
+            <!-- Search Widget Real-time -->
+            <div class="max-w-xl mx-auto relative mt-4">
+                <input id="search-input" type="text" placeholder="Ketik cari produk... (Contoh: Web)" class="w-full bg-gray-800 text-sm rounded-xl py-3.5 pl-12 pr-4 focus:outline-none focus:ring-2 focus:ring-brand-400 border border-gray-700 transition">
+                <i class="fa-solid fa-magnifying-glass absolute left-4 top-4 text-gray-400"></i>
+                <div id="search-dropdown" class="absolute left-0 w-full mt-2 bg-gray-800 border border-gray-700 rounded-xl hidden p-2 z-50 shadow-2xl"></div>
+            </div>
+
+            <div class="text-center py-6">
+                <h1 class="text-4xl md:text-6xl font-extrabold tracking-tight">Platform Jualan <span class="text-transparent bg-clip-text bg-gradient-to-r from-brand-400 to-yellow-200">Premium</span></h1>
+                <p class="text-gray-400 mt-2 text-sm">Arsitektur UI/UX Responsif dengan Sistem Interaksi Mikro Tingkat Lanjut.</p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Produk 1 -->
+                <div class="glass dark:glass-dark rounded-2xl p-5 micro-hover flex flex-col">
+                    <div class="relative overflow-hidden rounded-xl h-44 mb-4">
+                        <img src="https://images.unsplash.com/photo-1558655146-d09347e92766?w=400&q=80" class="w-full h-full object-cover">
+                    </div>
+                    <span class="text-xs text-brand-400 font-bold bg-brand-400/10 w-fit px-2 py-0.5 rounded">PROMO: DEWASHOP</span>
+                    <h3 class="font-bold text-xl mt-2">Source Code Web Premium</h3>
+                    <p class="text-2xl font-black text-brand-400 my-2">Rp 500.000</p>
+                    <button onclick="tambahProduk('Source Code Web Premium', 500000)" class="w-full bg-brand-500 text-white py-3 rounded-xl font-bold mt-auto hover:bg-brand-400 transition shadow-lg shadow-brand-500/20">Beli Sekarang</button>
+                </div>
+                <!-- Produk 2 -->
+                <div class="glass dark:glass-dark rounded-2xl p-5 micro-hover flex flex-col">
+                    <div class="relative overflow-hidden rounded-xl h-44 mb-4">
+                        <img src="https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=400&q=80" class="w-full h-full object-cover">
+                    </div>
+                    <span class="text-xs text-blue-400 font-bold bg-blue-400/10 w-fit px-2 py-0.5 rounded">BEST SELLER</span>
+                    <h3 class="font-bold text-xl mt-2">UI Kit Asset Mobile</h3>
+                    <p class="text-2xl font-black text-brand-400 my-2">Rp 250.000</p>
+                    <button onclick="tambahProduk('UI Kit Asset Mobile', 250000)" class="w-full bg-brand-500 text-white py-3 rounded-xl font-bold mt-auto hover:bg-brand-400 transition shadow-lg shadow-brand-500/20">Beli Sekarang</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. HALAMAN CHECKOUT MULTI-STEP -->
+        <section id="checkout" class="page space-y-6">
+            <h2 class="text-3xl font-bold text-brand-400"><i class="fa-solid fa-credit-card mr-2"></i>Smart Kasir Panel</h2>
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div class="lg:col-span-2 glass dark:glass-dark rounded-2xl p-6 space-y-6">
+                    <div class="flex justify-between border-b border-gray-700 pb-4 text-xs font-bold tracking-wider uppercase">
+                        <span id="step-1-label" class="text-brand-400">1. Pengiriman</span>
+                        <span id="step-2-label" class="text-gray-500">2. Pembayaran</span>
+                        <span id="step-3-label" class="text-gray-500">3. Finalisasi</span>
+                    </div>
+
+                    <div id="step-1" class="step-content space-y-4">
+                        <input type="text" placeholder="Nama Lengkap Klien" class="w-full bg-gray-800 border border-gray-700 p-3 rounded-xl focus:ring-2 focus:ring-brand-400 outline-none transition">
+                        <textarea placeholder="Alamat Pengiriman / Email Aktivasi Digital" class="w-full bg-gray-800 border border-gray-700 p-3 rounded-xl focus:ring-2 focus:ring-brand-400 outline-none transition h-24"></textarea>
+                        <button onclick="nextStep(2)" class="bg-brand-500 px-6 py-3 rounded-xl font-bold text-sm hover:bg-brand-400 transition">Berikutnya &rarr;</button>
+                    </div>
+
+                    <div id="step-2" class="step-content space-y-4 hidden">
+                        <label class="flex items-center gap-3 bg-gray-800/50 border border-gray-700 p-4 rounded-xl cursor-pointer hover:border-brand-400 transition"><input type="radio" name="pay" checked class="accent-brand-400"> QRIS Interaktif Instant</label>
+                        <label class="flex items-center gap-3 bg-gray-800/50 border border-gray-700 p-4 rounded-xl cursor-pointer hover:border-brand-400 transition"><input type="radio" name="pay" class="accent-brand-400"> Virtual Account (Automated)</label>
+                        <div class="flex gap-4 pt-2">
+                            <button onclick="nextStep(1)" class="bg-gray-700 px-5 py-3 rounded-xl text-sm">Kembali</button>
+                            <button onclick="nextStep(3)" class="bg-brand-500 px-6 py-3 rounded-xl font-bold text-sm hover:bg-brand-400 transition">Konfirmasi Pesanan</button>
+                        </div>
+                    </div>
+
+                    <div id="step-3" class="step-content space-y-4 hidden">
+                        <div class="bg-emerald-500/10 border border-emerald-500/30 p-4 rounded-xl text-emerald-400 text-sm flex items-center gap-3">
+                            <i class="fa-solid fa-circle-check text-xl"></i> Sistem mendeteksi enkripsi SSL aktif. Pesanan lu siap di-generate.
+                        </div>
+                        <div class="flex gap-4">
+                            <button onclick="nextStep(2)" class="bg-gray-700 px-5 py-3 rounded-xl text-sm">Kembali</button>
+                            <button onclick="prosesBayarNow()" class="bg-emerald-500 hover:bg-emerald-400 text-white px-8 py-3 rounded-xl font-bold text-md transition shadow-lg shadow-emerald-500/20">Bayar & Eksekusi Confetti</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass dark:glass-dark rounded-2xl p-6 h-fit space-y-4">
+                    <h3 class="font-bold text-lg border-b border-gray-700 pb-2">Keranjang Belanja</h3>
+                    <div id="checkout-items" class="text-xs space-y-2 text-gray-400">Belum ada item terpilih.</div>
+                    
+                    <div class="pt-4 border-t border-gray-700 space-y-2">
+                        <div class="flex gap-2">
+                            <input id="coupon-code" type="text" placeholder="Kode Promo" class="w-full bg-gray-800 border border-gray-700 p-2.5 text-xs rounded-lg outline-none">
+                            <button onclick="pakaiKupon()" class="bg-gray-700 hover:bg-brand-400 px-4 py-2 rounded-lg text-xs font-bold transition">Apply</button>
+                        </div>
+                        <p id="coupon-msg" class="text-xs text-emerald-400 hidden"><i class="fa-solid fa-tags mr-1"></i> Diskon King 10% Aktif!</p>
+                    </div>
+
+                    <div class="text-xl font-black pt-3 flex justify-between border-t border-gray-700">
+                        <span>Net Total:</span>
+                        <span id="checkout-total" class="text-brand-400">Rp 0</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. DASHBOARD SELLER -->
+        <section id="seller" class="page space-y-6">
+            <div class="flex justify-between items-center">
+                <h2 class="text-3xl font-bold text-green-400"><i class="fa-solid fa-store mr-2"></i>Dashboard Seller</h2>
+                <button onclick="showToast('Sukses mengunduh arsip laporan format .xlsx', 'success')" class="bg-green-600 hover:bg-green-500 text-white px-4 py-2.5 rounded-xl text-xs font-bold transition"><i class="fa-solid fa-file-excel mr-1"></i> Export Data</button>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="glass dark:glass-dark p-5 rounded-2xl">
+                    <p class="text-gray-400 text-xs uppercase tracking-wider font-bold">Revenue Matrix</p>
+                    <p class="text-2xl font-black text-green-400 mt-1">Rp 14.250.000</p>
+                </div>
+                <div class="glass dark:glass-dark p-5 rounded-2xl">
+                    <p class="text-gray-400 text-xs uppercase tracking-wider font-bold">Total Invoices</p>
+                    <p class="text-2xl font-black text-white mt-1">38 Transaksi</p>
+                </div>
+                <div class="glass dark:glass-dark p-5 rounded-2xl">
+                    <p class="text-gray-400 text-xs uppercase tracking-wider font-bold">Server Health</p>
+                    <p class="text-2xl font-black text-blue-400 mt-1">99.9% Online</p>
+                </div>
+            </div>
+            <div class="glass dark:glass-dark p-6 rounded-2xl max-w-2xl">
+                <canvas id="sellerChart" width="400" height="200"></canvas>
+            </div>
+        </section>
+
+        <!-- 4. DASHBOARD SUPER ADMIN -->
+        <section id="admin" class="page space-y-6">
+            <h2 class="text-3xl font-bold text-blue-400"><i class="fa-solid fa-shield-halved mr-2"></i>Global Systems Executive</h2>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div class="glass dark:glass-dark p-6 rounded-2xl space-y-4">
+                    <h3 class="font-bold text-lg border-b border-gray-700 pb-2"><i class="fa-solid fa-users mr-2"></i>User Access Control</h3>
+                    <div class="space-y-3">
+                        <div class="flex justify-between items-center bg-gray-800/40 p-3 rounded-xl border border-gray-700">
+                            <div><p class="font-bold text-sm">iyan_ceo</p><p class="text-[10px] text-blue-400 uppercase tracking-widest font-black">Super Admin</p></div>
+                            <span class="bg-blue-500/10 text-blue-400 text-xs px-2.5 py-1 rounded-md font-bold">Owner</span>
+                        </div>
+                        <div class="flex justify-between items-center bg-gray-800/40 p-3 rounded-xl border border-gray-700">
+                            <div><p class="font-bold text-sm">hacker_nakal</p><p class="text-[10px] text-gray-400">Suspicious Activity</p></div>
+                            <button onclick="showToast('Akun hacker_nakal berhasil dinonaktifkan permanen!', 'danger')" class="bg-red-500/20 text-red-400 hover:bg-red-500 hover:text-white text-xs px-3 py-1.5 rounded-lg transition font-bold">Terminate</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="glass dark:glass-dark p-6 rounded-2xl space-y-4">
+                    <h3 class="font-bold text-lg border-b border-gray-700 pb-2 text-red-400"><i class="fa-solid fa-terminal mr-2"></i>Core Kernel Firewalls</h3>
+                    <div class="space-y-2 text-[11px] font-mono text-gray-400 bg-black/30 p-3 rounded-xl border border-gray-700">
+                        <p class="text-emerald-400">[08:12:44] [SQLi Core Protection]: ACTIVE & VERIFIED</p>
+                        <p class="text-emerald-400">[09:30:15] [XSS Injection Shield]: ESCAPING OUTFIT VALID</p>
+                        <p class="text-amber-400">[11:55:01] [Brute Force Filter]: Attempt blocked from IP 182.16.2.1</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- 5. LIVE CHAT FLOATING WIDGET -->
+    <div class="fixed bottom-6 right-6 z-50">
+        <button onclick="toggleChat()" class="bg-brand-500 hover:bg-brand-400 text-white p-4 rounded-full shadow-2xl flex items-center justify-center relative group">
+            <i class="fa-solid fa-comments text-xl"></i>
+            <span class="absolute top-0 right-0 w-3 h-3 bg-emerald-500 rounded-full border-2 border-gray-900 animate-ping"></span>
+            <span class="absolute top-0 right-0 w-3 h-3 bg-emerald-500 rounded-full border-2 border-gray-900"></span>
+        </button>
+        <div id="chat-box" class="absolute bottom-16 right-0 w-80 h-96 glass dark:glass-dark rounded-2xl border border-gray-700 hidden flex flex-col shadow-2xl transition">
+            <div class="p-4 border-b border-gray-700 bg-gray-800/50 rounded-t-2xl flex items-center gap-3">
+                <div class="w-8 h-8 rounded-full bg-brand-500 flex items-center justify-center font-bold text-xs text-white">IS</div>
+                <div>
+                    <h4 class="text-sm font-bold">iyan Support</h4>
+                    <p class="text-[10px] text-emerald-400 flex items-center gap-1"><span class="w-1.5 h-1.5 bg-emerald-500 rounded-full"></span> Online & Siap Bantu</p>
+                </div>
+            </div>
+            <div class="flex-1 p-4 overflow-y-auto text-xs space-y-3" id="chat-messages">
+                <div class="bg-gray-800 p-2.5 rounded-xl rounded-tl-none max-w-[85%]">Halo bro! Ada yang bisa dibantu terkait produk digital di <b>iyan syore</b>? 👋</div>
+            </div>
+            <div class="p-3 border-t border-gray-700 flex gap-2">
+                <input id="chat-input" type="text" placeholder="Ketik pesan..." class="w-full bg-gray-800 text-xs p-2 rounded-lg outline-none">
+                <button onclick="kirimChat()" class="bg-brand-500 text-white px-3 rounded-lg"><i class="fa-solid fa-paper-plane"></i></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- INTERACTION CONTROLLER LOGIC -->
+    <script>
+        // PREMIUM TOAST SYSTEM
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            let bg = 'bg-gray-800 border-emerald-500 text-emerald-400';
+            let icon = 'fa-circle-check';
+            
+            if(type === 'danger') { bg = 'bg-gray-800 border-red-500 text-red-400'; icon = 'fa-triangle-exclamation'; }
+            if(type === 'info') { bg = 'bg-gray-800 border-blue-500 text-blue-400'; icon = 'fa-circle-info'; }
+
+            toast.className = `${bg} border p-4 rounded-xl shadow-2xl flex items-center gap-3 text-xs font-semibold min-w-[250px] transition all duration-300 transform translate-x-20 opacity-0`;
+            toast.innerHTML = `<i class="fa-solid ${icon} text-lg"></i> <span>${message}</span>`;
+            
+            container.appendChild(toast);
+            setTimeout(() => { toast.classList.remove('translate-x-20', 'opacity-0'); }, 10);
+            setTimeout(() => {
+                toast.classList.add('translate-x-20', 'opacity-0');
+                setTimeout(() => { toast.remove(); }, 300);
+            }, 3500);
+        }
+
+        // NAVIGATION CONTROL
+        function showPage(pageId) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(pageId).classList.add('active');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // INTERACTIVE AUTO-COMPLETE SEARCH
+        const mockDatabase = [
+            { name: "Source Code Web Premium", page: "home" },
+            { name: "UI Kit Asset Mobile", page: "home" },
+            { name: "Dashboard Seller Hub", page: "seller" },
+            { name: "Core Admin System", page: "admin" }
+        ];
+
+        const searchInput = document.getElementById('search-input');
+        const searchDropdown = document.getElementById('search-dropdown');
+
+        searchInput.addEventListener('input', (e) => {
+            const query = e.target.value.toLowerCase();
+            if(!query) { searchDropdown.classList.add('hidden'); return; }
+            
+            const matches = mockDatabase.filter(item => item.name.toLowerCase().includes(query));
+            if(matches.length > 0) {
+                searchDropdown.innerHTML = matches.map(item => `
+                    <div onclick="showPage('${item.page}'); document.getElementById('search-dropdown').classList.add('hidden');" class="p-2.5 hover:bg-gray-700/50 rounded-lg cursor-pointer text-xs font-medium flex justify-between">
+                        <span>${item.name}</span> <span class="text-[10px] bg-brand-500/10 text-brand-400 px-1.5 rounded">Arahkan</span>
+                    </div>
+                `).join('');
+                searchDropdown.classList.remove('hidden');
+            } else {
+                searchDropdown.innerHTML = `<div class="p-2.5 text-xs text-gray-500 text-center">Produk tidak ditemukan</div>`;
+                searchDropdown.classList.remove('hidden');
+            }
+        });
+
+        // SHOPPING LOGIC
+        let totalBelanja = 0;
+        let itemKeranjang = 0;
+
+        function tambahProduk(nama, harga) {
+            itemKeranjang++;
+            totalBelanja += harga;
+            document.getElementById('cart-count').innerText = itemKeranjang;
+            
+            const box = document.getElementById('checkout-items');
+            if(itemKeranjang === 1) box.innerHTML = '';
+            box.innerHTML += `<div class="flex justify-between items-center bg-gray-800/30 p-2 rounded-lg border border-gray-700/50"><span>${nama}</span><span class="text-white font-bold">Rp ${harga.toLocaleString('id-ID')}</span></div>`;
+            
+            document.getElementById('checkout-total').innerText = "Rp " + totalBelanja.toLocaleString('id-ID');
+            showToast(`Sukses menambahkan ${nama} ke keranjang!`, 'success');
+        }
+
+        function nextStep(step) {
+            document.querySelectorAll('.step-content').forEach(s => s.classList.add('hidden'));
+            document.getElementById('step-' + step).classList.remove('hidden');
+            document.getElementById('step-1-label').className = step >= 1 ? "text-brand-400" : "text-gray-500";
+            document.getElementById('step-2-label').className = step >= 2 ? "text-brand-400" : "text-gray-500";
+            document.getElementById('step-3-label').className = step >= 3 ? "text-brand-400" : "text-gray-500";
+        }
+
+        let diskonDipakai = false;
+        function pakaiKupon() {
+            const kode = document.getElementById('coupon-code').value;
+            if(kode.toUpperCase() === 'DEWASHOP' && !diskonDipakai && totalBelanja > 0) {
+                totalBelanja = totalBelanja * 0.9;
+                document.getElementById('checkout-total').innerText = "Rp " + totalBelanja.toLocaleString('id-ID');
+                document.getElementById('coupon-msg').classList.remove('hidden');
+                diskonDipakai = true;
+                showToast('Kupon Berhasil Diterapkan! Diskon 10%', 'success');
+            } else {
+                showToast('Kupon Gagal atau Keranjang Kosong!', 'danger');
+            }
+        }
+
+        // CONFETTI SELEBRASI EKSEKUSI
+        function prosesBayarNow() {
+            // Jalankan tembakan petasan kertas premium
+            confetti({ particleCount: 150, spread: 80, origin: { y: 0.6 } });
+
+            showToast('Transaksi Sukses Terenkripsi! Invoice diterbitkan.', 'success');
+            
+            totalBelanja = 0; itemKeranjang = 0; diskonDipakai = false;
+            document.getElementById('cart-count').innerText = 0;
+            document.getElementById('checkout-items').innerText = 'Belum ada item terpilih.';
+            document.getElementById('checkout-total').innerText = 'Rp 0';
+            document.getElementById('coupon-msg').classList.add('hidden');
+            
+            setTimeout(() => { showPage('home'); nextStep(1); }, 2000);
+        }
+
+        // FLOATING LIVE CHAT WIDGET
+        function toggleChat() {
+            const cb = document.getElementById('chat-box');
+            cb.classList.toggle('hidden');
+        }
+
+        function kirimChat() {
+            const input = document.getElementById('chat-input');
+            const msgBox = document.getElementById('chat-messages');
+            if(!input.value.trim()) return;
+
+            msgBox.innerHTML += `<div class="bg-brand-500 text-white p-2.5 rounded-xl rounded-tr-none max-w-[85%] ml-auto text-right">${input.value}</div>`;
+            input.value = '';
+            
+            // Auto Balas Simulasi Bot 1 Detik Kemudian
+            setTimeout(() => {
+                msgBox.innerHTML += `<div class="bg-gray-800 p-2.5 rounded-xl rounded-tl-none max-w-[85%]">Pesan lu udah diterima sistem pusat iyan syore bro, tim ahli kami bakal segera merapat ke obrolan ini! ⚡</div>`;
+                msgBox.scrollTop = msgBox.scrollHeight;
+            }, 1000);
+        }
+
+        // DARK MODE
+        document.getElementById('theme-toggle').addEventListener('click', () => {
+            document.documentElement.classList.toggle('dark');
+        });
+
+        // LOAD CHART DATABASES
+        const ctx = document.getElementById('sellerChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'],
+                datasets: [{
+                    label: 'Omset Toko (Juta)',
+                    data: [2.5, 4.1, 3.8, 6.2, 5.0, 9.5, 14.2],
+                    backgroundColor: 'rgba(212, 175, 55, 0.5)',
+                    borderColor: 'rgba(212, 175, 55, 1)',
+                    borderWidth: 2,
+                    borderRadius: 6
+                }]
+            },
+            options: { responsive: true, plugins: { legend: { display: false } } }
+        });
+    </script>
+</body>
+</html>
